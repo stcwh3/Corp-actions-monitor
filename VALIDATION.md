@@ -1,0 +1,55 @@
+# Validation log
+
+How the monitor's predictions are checked against real outcomes. Each test states what the
+monitor predicted before the event, what actually happened, and the verdict.
+
+| # | Date | Test | Predicted | Actual | Verdict |
+|---|---|---|---|---|---|
+| V-1 | 2026-12-09 | NVDA 10-for-1 split (June 2024), replayed | 13 → 130 shares, prices × 0.1 on 2024-06-10 | 13 → 130 shares on 2024-06-10 | **Pass** |
+| V-2 | 2026-12-09 | Market-wide scan against the live API | Returns position-changing actions | 51 actions: mostly reverse splits, plus forward splits, spin-offs, mergers, name changes | **Pass** |
+| V-3 | Ex-date 2026-12-11 | BLNK 1-for-30 reverse split, live paper position | 45 → 1 share, plus 0.5 share paid as cash in lieu | _pending_ | _pending_ |
+| V-4 | Ex-date 2026-12-21 | GLTR 10-for-1 forward split, live paper position | 2 → 20 shares, prices × 0.1 | _pending_ | _pending_ |
+
+---
+
+## V-1: NVDA split replay
+
+Ran the monitor over June 2024 with a simulated holding of 13 NVDA, using its own database so the
+test could not touch production data:
+
+```bash
+CAM_DB=validation.db python3 monitor.py --symbols NVDA --start 2024-06-01 --end 2024-06-15 --held NVDA:13
+```
+
+The expected change matched the real outcome of NVDA's 10-for-1 split. The record Alpaca returned
+for this split is also the fixture used in the unit tests.
+
+## V-2: Market-wide scan
+
+`python3 monitor.py --scan` requested every split, merger, spin-off, stock dividend and name change
+in the next 30 days, with no symbol filter. It returned 51 actions, confirming the API supports
+market-wide queries.
+
+## V-3 and V-4: live split tests (in progress)
+
+The replay proves the math. These tests check the whole loop on live data: hold a real paper
+position through a split, record the prediction beforehand, then compare it with what the broker
+shows afterwards.
+
+| Stock | Event | Ex-date | Bought by | Shares | Why this name |
+|---|---|---|---|---|---|
+| BLNK | 1-for-30 reverse split | 2026-12-11 | 2026-12-10 | 45 | Tests a reverse split and the fractional-share case |
+| GLTR | 10-for-1 forward split | 2026-12-21 | 2026-12-18 | 2 | Tests a forward split |
+
+Both list on major exchanges, so Alpaca supports them; most other scan results were tiny or
+over-the-counter names.
+
+**Open questions these tests answer:**
+- Does an Alpaca paper account adjust positions for splits at all?
+- If it does, how is the fractional share handled (cash in lieu, rounding, or kept as a fraction)?
+
+**Known limitation:** Alpaca paper accounts do not simulate dividends, so dividend predictions can't
+be validated this way. Dividend payers are deliberately excluded from these tests.
+
+**Side effect on tradeops:** these shares are bought by hand, so they are not in tradeops' order
+history. Its reconciliation will see them as unexplained positions, a real case for it to handle.

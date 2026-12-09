@@ -22,6 +22,7 @@ Companion project to [tradeops](https://github.com/stcwh3/tradeops), a trading-o
 | Feed expected changes into tradeops reconciliation | Planned |
 
 Incidents so far: **1**, resolved. See [INCIDENTS.md](INCIDENTS.md).
+Predictions are checked against real outcomes in [VALIDATION.md](VALIDATION.md): 2 passed, 2 in progress.
 
 ## Example output
 
@@ -104,6 +105,7 @@ python3 monitor.py --raw --symbols NVDA --start 2024-06-01 --end 2024-06-15   # 
 | `impact.py` | Expected share, cash and price changes per action type; unknown types flagged for review |
 | `test_monitor.py` | Normalization, idempotency, failure logging, the date-window regression and impact rules |
 | `INCIDENTS.md` | Postmortems |
+| `VALIDATION.md` | Predictions vs actual outcomes |
 
 ## Roadmap
 
@@ -112,5 +114,6 @@ python3 monitor.py --raw --symbols NVDA --start 2024-06-01 --end 2024-06-15   # 
 - [x] List by ex-date or pay date
 - [x] Expected share, price and cash changes for each held position
 - [ ] Daily pre-open report
-- [ ] Validate against NVDA's 2024 split end to end
+- [x] Validate against NVDA's 2024 split
+- [ ] Validate live: hold BLNK and GLTR through their splits
 - [ ] Feed expected changes into tradeops' nightly reconciliation
