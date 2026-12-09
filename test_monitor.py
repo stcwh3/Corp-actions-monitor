@@ -95,6 +95,57 @@ def test_lists_action_when_only_pay_date_is_in_window():
     assert "MSFT" in out.getvalue() and "2026-12-10" in out.getvalue()
 
 
+# ---- Evening 2: expected position changes -------------------------------------------------
+
+import impact
+
+
+def _row(kind, rec):
+    conn = fresh_db()
+    db.upsert_actions(conn, [normalize(kind, rec)])
+    return dict(conn.execute("SELECT * FROM corporate_actions").fetchone())
+
+
+def test_forward_split_multiplies_shares_and_divides_price():
+    c = impact.compute(_row("forward_splits", FIXTURE["forward_splits"][0]), 13)  # real NVDA record
+    assert (c["qty_after"], c["price_factor"], c["event_date"]) == (130, 0.1, "2024-06-10")
+
+
+def test_reverse_split_rounds_down_and_flags_cash_in_lieu():
+    c = impact.compute(_row("reverse_splits", {"id": "rs", "symbol": "ABC", "old_rate": 10, "new_rate": 1,
+                                               "ex_date": "2026-12-15"}), 25)
+    assert c["qty_after"] == 2 and c["price_factor"] == 10
+    assert "cash in lieu" in c["note"]
+
+
+def test_cash_dividend_pays_on_pay_date():
+    c = impact.compute(_row("cash_dividends", {"id": "d", "symbol": "MSFT", "rate": 0.98,
+                                               "ex_date": "2026-11-19", "payable_date": "2026-12-10"}), 15)
+    assert (c["cash"], c["event_date"], c["qty_after"]) == (14.70, "2026-12-10", None)
+
+
+def test_stock_merger_swaps_into_acquirer():
+    c = impact.compute(_row("stock_mergers", FIXTURE["stock_mergers"][0]), 100)
+    assert (c["qty_after"], c["new_symbol"], c["new_symbol_qty"]) == (0, "NEWCO", 50)
+
+
+def test_unknown_type_is_flagged_for_review_not_guessed():
+    c = impact.compute(_row("worthless_removals", {"id": "w", "symbol": "ZZZ", "process_date": "2026-12-15"}), 10)
+    assert c["needs_review"] == 1 and c["qty_after"] is None and c["cash"] is None
+
+
+def test_expected_changes_only_for_held_names_and_are_stored():
+    conn = fresh_db()
+    rows = [normalize(k, rec) for k, recs in FIXTURE.items() for rec in recs]
+    db.upsert_actions(conn, rows)
+    changes = monitor.expected_changes(conn, "2024-06-01", "2024-06-30", {"NVDA": 13})
+    assert [c["symbol"] for c in changes] == ["NVDA"]
+    stored = conn.execute("SELECT symbol, qty_after FROM expected_changes").fetchall()
+    assert [tuple(r) for r in stored] == [("NVDA", 130)]
+    monitor.expected_changes(conn, "2024-06-01", "2024-06-30", {"NVDA": 13})  # re-run: no duplicates
+    assert conn.execute("SELECT COUNT(*) FROM expected_changes").fetchone()[0] == 1
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

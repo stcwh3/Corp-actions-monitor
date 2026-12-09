@@ -53,3 +53,18 @@ def log_run(conn, start, end, symbols, fetched, new, status, error=None) -> None
         (now(), start, end, ",".join(symbols), fetched, new, status, error),
     )
     conn.commit()
+
+
+def save_expected(conn, changes: list[dict]) -> None:
+    ts = now()
+    for c in changes:
+        conn.execute(
+            """INSERT OR REPLACE INTO expected_changes
+               (action_id, symbol, action_type, event_date, qty_before, qty_after, new_symbol,
+                new_symbol_qty, cash, price_factor, needs_review, note, computed_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (c["action_id"], c["symbol"], c["action_type"], c["event_date"], c["qty_before"],
+             c["qty_after"], c["new_symbol"], c["new_symbol_qty"], c["cash"], c["price_factor"],
+             c["needs_review"], c["note"], ts),
+        )
+    conn.commit()

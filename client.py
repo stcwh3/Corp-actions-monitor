@@ -16,9 +16,17 @@ def _headers() -> dict:
     return {"APCA-API-KEY-ID": config.ALPACA_KEY, "APCA-API-SECRET-KEY": config.ALPACA_SECRET}
 
 
-def fetch_corporate_actions(symbols: list[str], start: str, end: str) -> dict[str, list[dict]]:
-    """Return {action_type_key: [records]} for all pages. Dates are YYYY-MM-DD, inclusive."""
-    params = {"symbols": ",".join(symbols), "start": start, "end": end, "limit": 1000}
+def fetch_corporate_actions(symbols: list[str] | None, start: str, end: str,
+                            types: list[str] | None = None) -> dict[str, list[dict]]:
+    """Return {action_type_key: [records]} for all pages. Dates are YYYY-MM-DD, inclusive.
+
+    symbols=None scans the whole market; types limits the action types (e.g. ["forward_split"]).
+    """
+    params = {"start": start, "end": end, "limit": 1000}
+    if symbols:
+        params["symbols"] = ",".join(symbols)
+    if types:
+        params["types"] = ",".join(types)
     merged: dict[str, list[dict]] = {}
     while True:
         resp = requests.get(config.DATA_URL, headers=_headers(), params=params, timeout=30)

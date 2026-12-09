@@ -17,7 +17,7 @@ Companion project to [tradeops](https://github.com/stcwh3/tradeops), a trading-o
 | Fetch and store corporate actions in SQL | **Done**, covered by tests |
 | Watchlist plus open paper positions | **Done** |
 | List by ex-date or pay date | **Done** |
-| Expected position and cash changes per event | Planned |
+| Expected position and cash changes per event | **Done**, covered by tests |
 | Daily pre-open report | Planned |
 | Feed expected changes into tradeops reconciliation | Planned |
 
@@ -33,7 +33,13 @@ ex/effective  pay date    symbol  type             detail
 2026-12-07    2026-12-14  GOOGL   cash_dividend    $0.22/share
 ```
 
-Held positions are marked `<-- HELD`.
+Held positions are marked `<-- HELD`, and each one gets an expected change, for example:
+
+```
+Expected changes to your positions:
+  NVDA: 13 -> 130 shares, prices x0.1 on 2024-06-10
+  MSFT: $14.70 cash on 2026-12-10 (price adjusts by about $0.98 on ex-date 2026-11-19)
+```
 
 ## How a run works
 
@@ -57,6 +63,10 @@ flowchart LR
 - **Re-runs are safe.** Actions are keyed by Alpaca's id; fetching the same window twice adds nothing.
 - **Every fetch is logged** in `fetch_runs` with its status and counts, so a failed or empty pull is
   visible rather than silent.
+- **Never guess.** Action types without an automatic rule are stored as `needs_review` instead of
+  getting a made-up adjustment.
+- **Expected changes are stored, not just printed,** in `expected_changes`, so reconciliation can
+  compare broker positions against them.
 - **Plain HTTP, not the SDK.** Every field the API returns is visible and testable.
 - **Tested against real data.** The split test uses the actual record Alpaca returns for NVDA's
   10-for-1 split in June 2024.
@@ -75,7 +85,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip3 install -r requirements.txt
 
-python3 test_monitor.py            # 7 offline tests, no keys needed
+python3 test_monitor.py            # 13 offline tests, no keys needed
 
 cp .env.example .env               # Alpaca PAPER keys
 python3 monitor.py                 # watchlist + open positions, next 30 days
@@ -91,7 +101,8 @@ python3 monitor.py --raw --symbols NVDA --start 2024-06-01 --end 2024-06-15   # 
 | `client.py` | Alpaca corporate actions and positions endpoints, with pagination |
 | `normalize.py` | Maps each action type to common columns, keeping the raw record |
 | `db.py`, `schema.sql` | SQLite: `corporate_actions` and the `fetch_runs` log |
-| `test_monitor.py` | Normalization, idempotency, failure logging and the date-window regression |
+| `impact.py` | Expected share, cash and price changes per action type; unknown types flagged for review |
+| `test_monitor.py` | Normalization, idempotency, failure logging, the date-window regression and impact rules |
 | `INCIDENTS.md` | Postmortems |
 
 ## Roadmap
@@ -99,7 +110,7 @@ python3 monitor.py --raw --symbols NVDA --start 2024-06-01 --end 2024-06-15   # 
 - [x] Fetch, normalize and store corporate actions
 - [x] Include open paper positions automatically
 - [x] List by ex-date or pay date
-- [ ] Expected share, price and cash changes for each held position
+- [x] Expected share, price and cash changes for each held position
 - [ ] Daily pre-open report
 - [ ] Validate against NVDA's 2024 split end to end
 - [ ] Feed expected changes into tradeops' nightly reconciliation
