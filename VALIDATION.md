@@ -7,7 +7,7 @@ monitor predicted before the event, what actually happened, and the verdict.
 |---|---|---|---|---|---|
 | V-1 | 2026-12-09 | NVDA 10-for-1 split (June 2024), replayed | 13 → 130 shares, prices × 0.1 on 2024-06-10 | 13 → 130 shares on 2024-06-10 | **Pass** |
 | V-2 | 2026-12-09 | Market-wide scan against the live API | Returns position-changing actions | 51 actions: mostly reverse splits, plus forward splits, spin-offs, mergers, name changes | **Pass** |
-| V-3 | Ex-date 2026-12-11 | BLNK 1-for-30 reverse split, live paper position | 45 → 1 share, plus 0.5 share paid as cash in lieu | _pending_ | _pending_ |
+| V-3 | Ex-date 2026-12-11 | BLNK 1-for-30 reverse split, live paper position | 45 → 1 share, prices × 30, 0.5 share as cash in lieu (recorded 2026-12-10 10:16 ET) | _pending, check 2026-12-14_ | _pending_ |
 | V-4 | Ex-date 2026-12-21 | GLTR 10-for-1 forward split, live paper position | 2 → 20 shares, prices × 0.1 | _pending_ | _pending_ |
 
 ---
@@ -43,6 +43,14 @@ shows afterwards.
 
 Both list on major exchanges, so Alpaca supports them; most other scan results were tiny or
 over-the-counter names.
+
+**V-3 prediction, recorded before the event.** 45 BLNK bought in the paper account on 2026-12-10.
+The monitor picked the position up from the live account automatically and stored this row in
+`expected_changes` at 2026-12-10 15:16:57 UTC (10:16 ET), the day before the ex-date:
+
+```
+BLNK: 45 -> 1 shares, prices x30 on 2026-12-11 (0.5000 fractional share expected to be paid as cash in lieu)
+```
 
 **Open questions these tests answer:**
 - Does an Alpaca paper account adjust positions for splits at all?
