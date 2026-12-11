@@ -10,7 +10,7 @@ the internal book expects 13. This tool makes those changes expected instead of 
 
 Companion project to [tradeops](https://github.com/stcwh3/tradeops), a trading-operations stack.
 
-## Status (as of 2026-12-09)
+## Status (as of 2026-12-11)
 
 | Area | State |
 |---|---|
@@ -18,6 +18,7 @@ Companion project to [tradeops](https://github.com/stcwh3/tradeops), a trading-o
 | Watchlist plus open paper positions | **Done** |
 | List by ex-date or pay date | **Done** |
 | Expected position and cash changes per event | **Done**, covered by tests |
+| Live split test: BLNK 1-for-30 (ex-date 2026-12-11) | Prediction recorded 2026-12-10; result due 2026-12-14 |
 | Daily pre-open report | Planned |
 | Feed expected changes into tradeops reconciliation | Planned |
 
