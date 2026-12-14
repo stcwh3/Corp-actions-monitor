@@ -20,7 +20,7 @@ Companion project to [tradeops](https://github.com/stcwh3/tradeops), a trading-o
 | Expected position and cash changes per event | **Done**, covered by tests |
 | Live split test: BLNK 1-for-30 (ex-date 2026-12-11) | Prediction recorded 2026-12-10; result due 2026-12-14 |
 | Daily pre-open report | Planned |
-| Feed expected changes into tradeops reconciliation | Planned |
+| Feed expected changes into tradeops reconciliation | **Done**: tradeops' `recon.py` reads `expected_changes` to explain breaks |
 
 Incidents so far: **1**, resolved. See [INCIDENTS.md](INCIDENTS.md).
 Predictions are checked against real outcomes in [VALIDATION.md](VALIDATION.md): 2 passed, 2 in progress.
@@ -117,4 +117,4 @@ python3 monitor.py --raw --symbols NVDA --start 2024-06-01 --end 2024-06-15   # 
 - [ ] Daily pre-open report
 - [x] Validate against NVDA's 2024 split
 - [ ] Validate live: hold BLNK and GLTR through their splits
-- [ ] Feed expected changes into tradeops' nightly reconciliation
+- [x] Feed expected changes into tradeops' nightly reconciliation
