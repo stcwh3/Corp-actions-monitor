@@ -7,7 +7,7 @@ monitor predicted before the event, what actually happened, and the verdict.
 |---|---|---|---|---|---|
 | V-1 | 2026-12-09 | NVDA 10-for-1 split (June 2024), replayed | 13 → 130 shares, prices × 0.1 on 2024-06-10 | 13 → 130 shares on 2024-06-10 | **Pass** |
 | V-2 | 2026-12-09 | Market-wide scan against the live API | Returns position-changing actions | 51 actions: mostly reverse splits, plus forward splits, spin-offs, mergers, name changes | **Pass** |
-| V-3 | Ex-date 2026-12-11 | BLNK 1-for-30 reverse split, live paper position | 45 → 1 share, prices × 30, 0.5 share as cash in lieu (recorded 2026-12-10 10:16 ET) | 2026-12-11 13:01 ET: price adjusted (× 30.3) but **quantity still 45**, showing a false $251.87 gain | **Prediction correct; broker break found.** Still unadjusted on 2026-12-14 |
+| V-3 | Ex-date 2026-12-11 | BLNK 1-for-30 reverse split, live paper position | 45 → 1 share, prices × 30, 0.5 share as cash in lieu (recorded 2026-12-10 10:16 ET) | 2026-12-11 13:01 ET: price adjusted (× 30.3) but **quantity still 45**, showing a false $251.87 gain | **Prediction correct; broker break found.** Still unadjusted on 2026-12-15 |
 | V-4 | Ex-date 2026-12-21 | GLTR 10-for-1 forward split, live paper position | 2 → 20 shares, prices × 0.1 | _pending_ | _pending_ |
 
 ---
@@ -79,6 +79,8 @@ Still **45 shares**, now valued at $232.43 (about $5.17 a share, a post-split pr
 account had not adjusted the quantity over the weekend, so the false gain is still on the book. The
 expected position remains 1 share plus cash for 0.5 share. Checked again daily until it adjusts or the
 position is closed; how and when it resolves will be recorded here.
+
+**2026-12-15:** still 45 shares, two trading days after the ex-date.
 
 **Open questions these tests answer:**
 - Does an Alpaca paper account adjust positions for splits at all?
